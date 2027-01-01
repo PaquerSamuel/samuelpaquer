@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informática Paquer</title>
+    <!-- Ícones do FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Ícone da Aba (Favicon) -->
+    <link rel="icon" type="image/png" href="Fotos/1234.fw.png">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Tema Escuro (Padrão) */
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.65);
+            --card-hover: rgba(51, 65, 85, 0.85);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --section-title-color: #cbd5e1;
+            --accent-color: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.3);
+            --border-card: rgba(255, 255, 255, 0.1);
+            --shadow-text: rgba(0, 0, 0, 0.5);
+            --input-bg: rgba(15, 23, 42, 0.65);
+
+            /* Cores para o Switch 3D (Escuro) */
+            --switch-bg: #1e293b;
+            --switch-border: #334155;
+            --switch-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.1), 0 4px 10px rgba(0, 0, 0, 0.3);
+            --knob-bg: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            --knob-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+        }
+
+        /* Tema Claro */
+        body.light-mode {
+            --bg-color: #f1f5f9;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-hover: rgba(241, 245, 249, 0.95);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --section-title-color: #334155;
+            --accent-color: #0284c7;
+            --accent-glow: rgba(2, 132, 199, 0.22);
+            --border-card: rgba(0, 0, 0, 0.08);
+            --shadow-text: transparent;
+            --input-bg: rgba(255, 255, 255, 0.9);
+
+            /* Cores para o Switch 3D (Claro) */
+            --switch-bg: #e2e8f0;
+            --switch-border: #cbd5e1;
+            --switch-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.15), inset 0 -1px 2px rgba(255, 255, 255, 0.8), 0 4px 10px rgba(0, 0, 0, 0.08);
+            --knob-bg: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            --knob-shadow: 0 4px 8px rgba(217, 119, 6, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Botão Switch 3D Intuitivo */
+        .theme-switch-wrapper {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .theme-switch {
+            position: relative;
+            width: 74px;
+            height: 38px;
+            background: var(--switch-bg);
+            border: 1px solid var(--switch-border);
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: var(--switch-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .theme-switch:hover {
+            transform: translateY(-2px);
+        }
+
+        .theme-switch .icon-moon {
+            font-size: 16px;
+            color: #94a3b8;
+            z-index: 1;
+        }
+
+        .theme-switch .icon-sun {
+            font-size: 16px;
+            color: #f59e0b;
+            z-index: 1;
+        }
+
+        .theme-switch-knob {
+            position: absolute;
+            top: 3px;
+            left: 4px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--knob-bg);
+            box-shadow: var(--knob-shadow);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s;
+            z-index: 2;
+        }
+
+        body.light-mode .theme-switch-knob {
+            transform: translateX(34px);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1250px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0 40px;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .back-nav {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 18px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 10px 16px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn i {
+            font-size: 12px;
+            color: var(--accent-color);
+            transition: transform 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--card-hover);
+            border-color: var(--accent-color);
+            transform: translateX(-3px);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 24px;
+            max-width: 720px;
+        }
+
+        .profile-header h1 {
+            font-size: clamp(28px, 4vw, 38px);
+            font-weight: 700;
+            margin-bottom: 14px;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 10px var(--shadow-text);
+        }
+
+        .profile-header h1 span {
+            color: var(--accent-color);
+        }
+
+        .header-image-container {
+            width: auto;
+            max-width: 300px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-image-container img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 14px;
+        }
+
+        .specialties {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 24px;
+        }
+
+        .specialty-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .specialty-card i {
+            color: var(--accent-color);
+            font-size: 16px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .specialty-card strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+
+        .specialty-card span {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .section-row {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 8px 0 14px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--section-title-color);
+            font-weight: 600;
+        }
+
+        .gallery-controls {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 190px;
+            max-width: 280px;
+        }
+
+        .search-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            padding: 8px 12px 8px 34px;
+            border-radius: 9px;
+            border: 1px solid var(--border-card);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .search-wrap input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .range-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .range-btn {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-card);
+            padding: 6px 12px;
+            border-radius: 18px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .range-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-color);
+        }
+
+        .range-btn.active {
+            background: var(--accent-color);
+            color: #0f172a;
+            border-color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        body.light-mode .range-btn.active {
+            color: #ffffff;
+        }
+
+        .gallery-counter {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .gallery-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 1100px) {
+            .gallery-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .specialties {
+                grid-template-columns: 1fr;
+            }
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .theme-switch-wrapper {
+                top: 15px;
+                right: 15px;
+            }
+            .theme-switch {
+                width: 64px;
+                height: 34px;
+            }
+            .theme-switch-knob {
+                width: 26px;
+                height: 26px;
+            }
+            body.light-mode .theme-switch-knob {
+                transform: translateX(30px);
+            }
+        }
+
+        .gallery-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            aspect-ratio: 1 / 1;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .gallery-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-color);
+            box-shadow: 0 10px 25px -5px var(--accent-glow);
+        }
+
+        .gallery-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.45s ease;
+        }
+
+        .gallery-card:hover img {
+            transform: scale(1.07);
+        }
+
+        .card-badge {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(15, 23, 42, 0.72);
+            color: #f8fafc;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 999px;
+            pointer-events: none;
+        }
+
+        .empty-gallery {
+            display: none;
+            width: 100%;
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Modal */
+        .image-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1100;
+            background-color: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .image-modal.active {
+            display: flex;
+        }
+
+        .modal-content-wrapper {
+            position: relative;
+            max-width: 740px;
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-content-wrapper img {
+            width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .modal-caption {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .modal-close,
+        .modal-nav {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        .modal-close {
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            font-size: 17px;
+        }
+
+        .modal-nav {
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            font-size: 19px;
+        }
+
+        .modal-prev { left: -22px; }
+        .modal-next { right: -22px; }
+
+        .modal-close:hover,
+        .modal-nav:hover {
+            background: var(--accent-color);
+            color: #0f172a;
+            border-color: var(--accent-color);
+        }
+
+        @media (max-width: 768px) {
+            .modal-prev { left: 8px; }
+            .modal-next { right: 8px; }
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background-color: #25d366;
+            color: #ffffff;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 32px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.25s ease, background-color 0.25s ease;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.08);
+            background-color: #20ba5a;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 24px;
+        }
+
+        footer span {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="theme-switch-wrapper">
+        <div class="theme-switch" id="theme-toggle" onclick="toggleTheme()" role="button" tabindex="0" aria-label="Alternar Modo Escuro e Claro" title="Alternar Modo Escuro / Claro">
+            <i class="fa-solid fa-moon icon-moon"></i>
+            <i class="fa-solid fa-sun icon-sun"></i>
+            <div class="theme-switch-knob"></div>
+        </div>
+    </div>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="container">
+        <div class="back-nav">
+            <a href="index.html" class="back-btn" target="_self" aria-label="Voltar à página inicial">
+                <i class="fa-solid fa-arrow-left"></i> Voltar ao Início
+            </a>
+        </div>
+
+        <header class="profile-header">
+            <h1>INFORMÁTICA <span></span></h1>
+
+            <div class="header-image-container">
+                <img src="Fotos/Informatica Paquer/123.png" alt="Informática Paquer" onerror="this.src='https://placehold.co/300x200/1e293b/38bdf8?text=Informatica+Paquer'">
+            </div>
+
+            <div class="specialties">
+                <div class="specialty-card">
+                    <i class="fa-solid fa-microchip"></i>
+                    <div>
+                        <strong>Hardware &amp; Suporte</strong>
+                        <span>Diagnóstico, reparação e manutenção técnica especializada.</span>
+                    </div>
+                </div>
+                <div class="specialty-card">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <div>
+                        <strong>TIC &amp; Sistemas</strong>
+                        <span>Configuração de postos, impressoras, periféricos e software.</span>
+                    </div>
+                </div>
+                <div class="specialty-card">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <div>
+                        <strong>Vibe Coding &amp; IA</strong>
+                        <span>Desenvolvimento ágil e ferramentas digitais com inteligência artificial.</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="section-row">
+            <div class="section-title">Galeria de Serviços</div>
+            <span class="gallery-counter" id="galleryCounter">104 fotos</span>
+        </div>
+
+        <div class="gallery-controls">
+            <div class="search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="photoSearch" placeholder="Pesquisar foto (ex.: 43, 15)..." aria-label="Pesquisar foto pelo número">
+            </div>
+            <div class="range-buttons" role="group" aria-label="Filtrar intervalo de fotos">
+                <button class="range-btn active" data-range="all">Todas</button>
+                <button class="range-btn" data-range="104-70">104–70</button>
+                <button class="range-btn" data-range="69-35">69–35</button>
+                <button class="range-btn" data-range="34-1">34–1</button>
+            </div>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid"></div>
+        <div class="empty-gallery" id="emptyGallery">Nenhuma foto encontrada para esse filtro.</div>
+
+        <footer>
+            <p>&copy; 2027 <span>Samuel Paquer de Souza</span>. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <a href="https://api.whatsapp.com/send?phone=351968578358" class="whatsapp-float" target="_blank" rel="noopener noreferrer" title="Fale comigo no WhatsApp" aria-label="Fale comigo no WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <div id="imageModal" class="image-modal" aria-hidden="true">
+        <div class="modal-content-wrapper">
+            <button type="button" class="modal-close" id="modalClose" aria-label="Fechar visualização"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" class="modal-nav modal-prev" id="modalPrev" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="modal-nav modal-next" id="modalNext" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right"></i></button>
+            <img id="modalImg" alt="Foto Ampliada">
+            <div class="modal-caption" id="modalCaption"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+        }
+
+        document.getElementById('theme-toggle').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleTheme();
+            }
+        });
+
+        (function initTheme() {
+            if (localStorage.getItem('theme') === 'light') {
+                document.body.classList.add('light-mode');
+            }
+        })();
+
+        // Extensões exatas preservadas do ficheiro original (104 até 1)
+        const jpgNumbers = new Set([43, 42, 15, 14]);
+        const allPhotos = Array.from({ length: 104 }, (_, i) => {
+            const num = 104 - i;
+            const ext = jpgNumbers.has(num) ? 'jpg' : 'png';
+            return {
+                num,
+                src: `Fotos/Informatica Paquer/${num}.${ext}`,
+                fallback: `https://placehold.co/600x600/1e293b/38bdf8?text=Foto+${num}`,
+                label: `Foto ${num}`
+            };
+        });
+
+        const galleryGrid = document.getElementById('galleryGrid');
+        const emptyGallery = document.getElementById('emptyGallery');
+        const galleryCounter = document.getElementById('galleryCounter');
+        const photoSearch = document.getElementById('photoSearch');
+        const rangeButtons = document.querySelectorAll('.range-btn');
+
+        let activeRange = 'all';
+        let visiblePhotos = [...allPhotos];
+        let currentIndex = 0;
+
+        function renderGallery() {
+            const query = photoSearch.value.trim().toLowerCase();
+
+            visiblePhotos = allPhotos.filter(photo => {
+                const matchesQuery = !query || String(photo.num).includes(query) || photo.label.toLowerCase().includes(query);
+                let matchesRange = true;
+                if (activeRange === '104-70') matchesRange = photo.num >= 70 && photo.num <= 104;
+                if (activeRange === '69-35') matchesRange = photo.num >= 35 && photo.num <= 69;
+                if (activeRange === '34-1') matchesRange = photo.num >= 1 && photo.num <= 34;
+                return matchesQuery && matchesRange;
+            });
+
+            galleryGrid.innerHTML = '';
+            visiblePhotos.forEach((photo, index) => {
+                const card = document.createElement('div');
+                card.className = 'gallery-card';
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('aria-label', `Abrir ${photo.label}`);
+
+                const img = document.createElement('img');
+                img.src = photo.src;
+                img.alt = photo.label;
+                img.loading = 'lazy';
+                img.onerror = () => { img.src = photo.fallback; };
+
+                const badge = document.createElement('span');
+                badge.className = 'card-badge';
+                badge.textContent = `#${photo.num}`;
+
+                card.append(img, badge);
+                card.addEventListener('click', () => openModal(index));
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openModal(index);
+                    }
+                });
+                galleryGrid.appendChild(card);
+            });
+
+            galleryCounter.textContent = visiblePhotos.length === 1 ? '1 foto' : `${visiblePhotos.length} fotos`;
+            emptyGallery.style.display = visiblePhotos.length === 0 ? 'block' : 'none';
+        }
+
+        photoSearch.addEventListener('input', renderGallery);
+        rangeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                rangeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeRange = btn.dataset.range;
+                renderGallery();
+            });
+        });
+
+        // Modal
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImg');
+        const modalCaption = document.getElementById('modalCaption');
+        const modalClose = document.getElementById('modalClose');
+        const modalPrev = document.getElementById('modalPrev');
+        const modalNext = document.getElementById('modalNext');
+
+        function updateModal() {
+            const photo = visiblePhotos[currentIndex];
+            if (!photo) return;
+            modalImg.onerror = () => { modalImg.src = photo.fallback; };
+            modalImg.src = photo.src;
+            modalImg.alt = photo.label;
+            modalCaption.textContent = `${photo.label} (${currentIndex + 1} de ${visiblePhotos.length})`;
+        }
+
+        function openModal(index) {
+            currentIndex = index;
+            updateModal();
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+
+        function showPrevImage(e) {
+            if (e) e.stopPropagation();
+            if (!visiblePhotos.length) return;
+            currentIndex = (currentIndex - 1 + visiblePhotos.length) % visiblePhotos.length;
+            updateModal();
+        }
+
+        function showNextImage(e) {
+            if (e) e.stopPropagation();
+            if (!visiblePhotos.length) return;
+            currentIndex = (currentIndex + 1) % visiblePhotos.length;
+            updateModal();
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden', 'true');
+            modalImg.src = '';
+        }
+
+        modalClose.addEventListener('click', closeModal);
+        modalPrev.addEventListener('click', showPrevImage);
+        modalNext.addEventListener('click', showNextImage);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+        document.addEventListener('keydown', (e) => {
+            if (!modal.classList.contains('active')) return;
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'ArrowLeft') showPrevImage();
+            if (e.key === 'ArrowRight') showNextImage();
+        });
+
+        // Fundo interativo
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [], ripples = [];
+        const mouse = { x: null, y: null, radius: 140 };
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+        window.addEventListener('click', (e) => {
+            if (!e.target.closest('a, button, input, .gallery-card, .image-modal, .theme-switch')) {
+                createRipple(e.clientX, e.clientY);
+            }
+        });
+
+        function createRipple(x, y) {
+            ripples.push({ x, y, radius: 5, maxRadius: 160, alpha: 0.9 });
+            for (let i = 0; i < 16; i++) {
+                const angle = (Math.PI * 2 / 16) * i;
+                const speed = Math.random() * 2.5 + 1.5;
+                particles.push(new Particle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, Math.random() * 2.2 + 1, true));
+            }
+        }
+
+        class Particle {
+            constructor(x, y, vx, vy, size, isBurst = false) {
+                this.x = x ?? Math.random() * width;
+                this.y = y ?? Math.random() * height;
+                this.vx = vx ?? (Math.random() - 0.5) * 1.1;
+                this.vy = vy ?? (Math.random() - 0.5) * 1.1;
+                this.radius = size ?? Math.random() * 2 + 1;
+                const colors = ['#38bdf8', '#818cf8', '#60a5fa', '#0284c7'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.isBurst = isBurst;
+                this.life = 1;
+                this.decay = Math.random() * 0.018 + 0.01;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.isBurst) {
+                    this.life -= this.decay;
+                } else {
+                    if (this.x < 0 || this.x > width) this.vx *= -1;
+                    if (this.y < 0 || this.y > height) this.vy *= -1;
+                }
+                if (mouse.x !== null && mouse.y !== null) {
+                    const dx = mouse.x - this.x;
+                    const dy = mouse.y - this.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < mouse.radius && dist > 0) {
+                        const force = (mouse.radius - dist) / mouse.radius;
+                        this.x -= (dx / dist) * force * 2.5;
+                        this.y -= (dy / dist) * force * 2.5;
+                    }
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.isBurst ? Math.max(0, this.life) : 0.72;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const factor = window.innerWidth < 768 ? 20000 : 12000;
+            const count = Math.floor((width * height) / factor);
+            for (let i = 0; i < count; i++) particles.push(new Particle());
+        }
+
+        function connectParticles(isLight) {
+            const maxDistance = 120;
+            const rgb = isLight ? '2, 132, 199' : '56, 189, 248';
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a + 1; b < particles.length; b++) {
+                    const dist = Math.hypot(particles[a].x - particles[b].x, particles[a].y - particles[b].y);
+                    if (dist < maxDistance) {
+                        ctx.strokeStyle = `rgba(${rgb}, ${(1 - dist / maxDistance) * (isLight ? 0.16 : 0.22)})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function handleRipples(isLight) {
+            const rgb = isLight ? '2, 132, 199' : '56, 189, 248';
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const r = ripples[i];
+                r.radius += 3;
+                r.alpha -= 0.018;
+                if (r.alpha <= 0 || r.radius >= r.maxRadius) {
+                    ripples.splice(i, 1);
+                    continue;
+                }
+                ctx.strokeStyle = `rgba(${rgb}, ${r.alpha})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function animate() {
+            const isLight = document.body.classList.contains('light-mode');
+            ctx.fillStyle = isLight ? '#f1f5f9' : '#0f172a';
+            ctx.fillRect(0, 0, width, height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.isBurst && p.life <= 0) particles.splice(i, 1);
+            }
+            connectParticles(isLight);
+            handleRipples(isLight);
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('load', () => {
+            renderGallery();
+            resize();
+            animate();
+        });
+    </script>
+</body>
+</html>
