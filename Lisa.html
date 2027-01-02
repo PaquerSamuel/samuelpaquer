@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Lisa Samylla</title>
+
+    <!-- Verificação Imediata de Acesso -->
+    <script>
+        if (sessionStorage.getItem('lisa_access') !== 'true') {
+            window.location.href = 'index.html';
+        }
+    </script>
+
+    <!-- Esconde o conteúdo por omissão para evitar piscadelas antes do redirecionamento -->
+    <style>
+        body { display: none; }
+    </style>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            if (sessionStorage.getItem('lisa_access') === 'true') {
+                document.body.style.display = "flex";
+            }
+        });
+    </script>
+
+    <!-- Ícones do FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 88l-5.3-4.8C23.5 63.5 10 51.3 10 35.5 10 22.3 20.3 12 33.5 12c7.3 0 14.3 3.4 20 8.7 5.7-5.3 12.7-8.7 20-8.7C80.7 12 91 22.3 91 35.5c0 15.8-13.5 28-34.7 47.7L50 88z' fill='%23f472b6'/></svg>">
+    <!-- Google Fonts: Quicksand e Pacifico -->
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --card-hover: rgba(51, 65, 85, 0.95);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-color: #ff8fab;
+            --accent-gradient: linear-gradient(135deg, #ffb3c6 0%, #ff8fab 100%);
+            --border-card: rgba(255, 179, 198, 0.28);
+            --shadow-text: rgba(0, 0, 0, 0.5);
+
+            --switch-bg: #1e293b;
+            --switch-border: #334155;
+            --switch-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.1), 0 4px 10px rgba(0, 0, 0, 0.3);
+            --knob-bg: linear-gradient(180deg, #ff8fab 0%, #e06d8a 100%);
+            --knob-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+        }
+
+        body.light-mode {
+            --bg-color: #fdf2f4;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --card-hover: rgba(254, 242, 244, 0.98);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-color: #e0567a;
+            --accent-gradient: linear-gradient(135deg, #ff8fab 0%, #e0567a 100%);
+            --border-card: rgba(255, 143, 171, 0.28);
+            --shadow-text: transparent;
+
+            --switch-bg: #fce7ec;
+            --switch-border: #f7a8b8;
+            --switch-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.1), inset 0 -1px 2px rgba(255, 255, 255, 0.8), 0 4px 10px rgba(0, 0, 0, 0.05);
+            --knob-bg: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            --knob-shadow: 0 4px 8px rgba(217, 119, 6, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: max(16px, env(safe-area-inset-top)) 16px max(84px, env(safe-area-inset-bottom)) 16px;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        body.modal-open { overflow: hidden; }
+
+        .theme-switch-wrapper {
+            position: fixed;
+            top: max(16px, env(safe-area-inset-top));
+            right: max(16px, env(safe-area-inset-right));
+            z-index: 1000;
+        }
+
+        .theme-switch {
+            position: relative;
+            width: 74px;
+            height: 38px;
+            background: var(--switch-bg);
+            border: 1px solid var(--switch-border);
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: var(--switch-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .theme-switch .icon-moon { font-size: 18px; color: #94a3b8; z-index: 1; }
+        .theme-switch .icon-sun { font-size: 18px; color: #fbbf24; z-index: 1; }
+
+        .theme-switch-knob {
+            position: absolute;
+            top: 3px;
+            left: 4px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--knob-bg);
+            box-shadow: var(--knob-shadow);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s;
+            z-index: 2;
+        }
+
+        body.light-mode .theme-switch-knob { transform: translateX(34px); }
+
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .back-nav {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            padding-right: 92px;
+            margin-bottom: 20px;
+            min-height: 44px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 44px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-card);
+            border-radius: 50px;
+            padding: 10px 18px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+        }
+
+        .back-btn i { color: var(--accent-color); }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 28px;
+            background: var(--card-bg);
+            padding: 32px 40px;
+            border-radius: 26px;
+            border: 1px solid var(--border-card);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+            backdrop-filter: blur(14px);
+            max-width: 740px;
+            width: 100%;
+        }
+
+        .profile-header h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: clamp(22px, 4.8vw, 40px);
+            font-weight: 400;
+            margin-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .profile-header p { color: var(--text-secondary); font-size: 15px; margin-bottom: 16px; }
+
+        .birth-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 143, 171, 0.15);
+            border: 1px solid rgba(255, 143, 171, 0.4);
+            padding: 7px 18px;
+            border-radius: 50px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .birth-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stat-pill {
+            background: rgba(255, 143, 171, 0.08);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            padding: 13px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-pill i { color: var(--accent-color); font-size: 16px; }
+        .stat-value { color: var(--text-primary); font-size: 15px; font-weight: 700; }
+        .stat-label { color: var(--text-secondary); font-size: 11px; font-weight: 600; text-transform: uppercase; }
+
+        .section-block {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .section-toggle {
+            width: 100%;
+            max-width: 740px;
+            min-height: 48px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-card);
+            border-radius: 999px;
+            padding: 13px 22px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            color: var(--accent-color);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .section-toggle-title { display: flex; align-items: center; gap: 10px; }
+        .section-chevron { transition: transform 0.3s ease; transform: rotate(-90deg); }
+        .section-toggle[aria-expanded="true"] .section-chevron { transform: rotate(0deg); }
+
+        .section-panel {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .section-panel.collapsed { display: none; }
+
+        /* Player de Vídeo otimizado para mobile */
+        .video-card {
+            width: 100%;
+            max-width: 740px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-card);
+            border-radius: 22px;
+            padding: 14px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+            backdrop-filter: blur(14px);
+            touch-action: manipulation;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .video-footer {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .video-caption { font-size: 13.5px; color: var(--text-secondary); font-weight: 600; }
+
+        .video-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .video-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid var(--border-card);
+            background: rgba(255, 143, 171, 0.14);
+            color: var(--accent-color);
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        .video-btn.primary {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 14px rgba(255, 143, 171, 0.35);
+        }
+
+        .video-btn:hover { transform: translateY(-1px); }
+
+        /* Vídeos extra do Google Drive lado a lado */
+        .reels-grid {
+            width: 100%;
+            max-width: 960px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+            align-items: start;
+        }
+
+        .reel-card {
+            min-width: 0;
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--border-card);
+            border-radius: 22px;
+            padding: 12px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+            backdrop-filter: blur(14px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Evolução Mês a Mês */
+        .evolution-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .evolution-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-card);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .evolution-card.pending { border-style: dashed; opacity: 0.72; }
+        .evolution-photo { width: 100%; aspect-ratio: 1 / 1; position: relative; overflow: hidden; background: rgba(255, 143, 171, 0.08); display: flex; align-items: center; justify-content: center; }
+        .evolution-photo img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+        .evolution-badge { position: absolute; top: 10px; left: 10px; background: var(--accent-gradient); color: #fff; font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
+        .evolution-placeholder { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+        .evolution-placeholder i { font-size: 28px; color: var(--accent-color); opacity: 0.65; }
+        .evolution-body { padding: 13px 12px 14px; display: flex; flex-direction: column; gap: 8px; text-align: center; }
+        .evolution-date { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
+        .evolution-metrics { display: flex; gap: 10px; }
+        .evolution-metric { flex: 1; background: rgba(255, 143, 171, 0.1); border: 1px solid var(--border-card); border-radius: 12px; padding: 6px 4px; display: flex; flex-direction: column; gap: 2px; }
+        .evolution-metric span { font-size: 10px; text-transform: uppercase; color: var(--text-secondary); }
+        .evolution-metric strong { font-size: 13px; color: var(--text-primary); }
+        .evolution-note { font-size: 11.5px; color: var(--text-secondary); }
+
+        /* Galeria */
+        .filter-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 22px; }
+        .filter-btn { min-height: 40px; background: var(--card-bg); border: 1px solid var(--border-card); color: var(--text-secondary); padding: 7px 16px; border-radius: 50px; font-size: 13px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+        .filter-btn.active { background: var(--accent-gradient); color: #fff; border-color: transparent; }
+
+        .gallery-grid { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+        .gallery-item { background: var(--card-bg); border: 1px solid var(--border-card); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+        .gallery-item.hidden { display: none; }
+        .gallery-card { width: 100%; aspect-ratio: 1 / 1; overflow: hidden; cursor: pointer; }
+        .image-container { width: 100%; height: 100%; }
+        .image-container img { width: 100%; height: 100%; object-fit: cover; }
+        .gallery-caption { padding: 12px 11px; text-align: center; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--border-card); }
+        .caption-title { color: var(--accent-color); font-size: 13px; font-weight: 700; }
+        .caption-date { color: var(--text-secondary); font-size: 11px; }
+
+        /* Modal */
+        .image-modal { display: none; position: fixed; inset: 0; z-index: 2000; background-color: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); justify-content: center; align-items: center; padding: 14px; }
+        .image-modal.active { display: flex; }
+        .modal-content-wrapper { position: relative; max-width: 640px; width: 100%; background: var(--card-bg); border: 2px solid var(--accent-color); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; align-items: center; }
+        .modal-content-wrapper img { width: 100%; max-height: 62dvh; object-fit: contain; border-radius: 14px; }
+        .modal-info { margin-top: 12px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+        .modal-title { color: var(--accent-color); font-size: 15px; font-weight: 700; }
+        .modal-date { color: var(--text-secondary); font-size: 12.5px; }
+        .modal-counter { position: absolute; top: 24px; left: 24px; background: rgba(15, 23, 42, 0.72); color: #fff; padding: 4px 12px; border-radius: 50px; font-size: 12px; font-weight: 700; }
+        .modal-close { position: absolute; top: 18px; right: 18px; background: var(--accent-color); border: none; color: #fff; width: 42px; height: 42px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+        .modal-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); background: var(--card-bg); border: 2px solid var(--accent-color); color: var(--accent-color); width: 44px; height: 44px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+        .modal-prev { left: -22px; }
+        .modal-next { right: -22px; }
+
+        .scroll-top-btn { position: fixed; bottom: 20px; right: 20px; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--border-card); background: var(--card-bg); color: var(--accent-color); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; pointer-events: none; transition: all 0.3s ease; z-index: 900; }
+        .scroll-top-btn.visible { opacity: 1; pointer-events: auto; }
+
+        footer { text-align: center; color: var(--text-secondary); font-size: 13px; margin-top: 24px; background: var(--card-bg); padding: 12px 20px; border-radius: 24px; border: 1px solid var(--border-card); }
+        footer span { color: var(--accent-color); font-weight: 700; }
+
+        @media (max-width: 900px) {
+            .gallery-grid, .evolution-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 720px) {
+            .reels-grid { grid-template-columns: 1fr; max-width: 560px; }
+        }
+
+        @media (max-width: 650px) {
+            .modal-prev { left: 8px; width: 42px; height: 42px; }
+            .modal-next { right: 8px; width: 42px; height: 42px; }
+        }
+
+        @media (max-width: 600px) {
+            .back-nav { padding-right: 0; margin-bottom: 14px; }
+            .profile-header { padding: 22px 16px; margin-bottom: 20px; }
+            .birth-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .section-toggle { font-size: 12.5px; letter-spacing: 1.2px; padding: 12px 16px; }
+            .video-card { padding: 10px; border-radius: 18px; }
+            .video-wrapper { aspect-ratio: 4 / 3; border-radius: 14px; }
+            .video-footer { flex-direction: column; align-items: stretch; text-align: center; }
+            .video-actions { flex-direction: column; width: 100%; }
+            .video-btn { width: 100%; min-height: 48px; font-size: 14.5px; }
+            .theme-switch { width: 64px; height: 34px; }
+            .theme-switch-knob { width: 26px; height: 26px; }
+            body.light-mode .theme-switch-knob { transform: translateX(30px); }
+        }
+
+        @media (max-width: 500px) {
+            .gallery-grid, .evolution-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="theme-switch-wrapper">
+        <div class="theme-switch" id="theme-toggle" onclick="toggleTheme()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTheme();}" role="button" tabindex="0" aria-label="Alternar Modo Escuro e Claro">
+            <i class="fa-solid fa-moon icon-moon"></i>
+            <i class="fa-solid fa-sun icon-sun"></i>
+            <div class="theme-switch-knob"></div>
+        </div>
+    </div>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="container">
+        <div class="back-nav">
+            <a href="index.html" class="back-btn" target="_self"><i class="fa-solid fa-arrow-left"></i> Voltar ao Início</a>
+        </div>
+
+        <header class="profile-header">
+            <h1>Lisa Samylla Marques Paquer</h1>
+            <p></p>
+            <div class="birth-badge"><i class="fa-solid fa-baby"></i> <span id="lisa-age">Bem-vinda ao mundo!</span></div>
+            <div class="birth-stats">
+                <div class="stat-pill"><i class="fa-solid fa-calendar-day"></i><span class="stat-value">27/12/2026</span><span class="stat-label">Data</span></div>
+                <div class="stat-pill"><i class="fa-solid fa-clock"></i><span class="stat-value">11:11</span><span class="stat-label">Hora</span></div>
+                <div class="stat-pill"><i class="fa-solid fa-weight-scale"></i><span class="stat-value">3,600 kg</span><span class="stat-label">Peso</span></div>
+                <div class="stat-pill"><i class="fa-solid fa-ruler-vertical"></i><span class="stat-value">50 cm</span><span class="stat-label">Altura</span></div>
+            </div>
+        </header>
+
+        <!-- Vídeo do Nascimento -->
+        <section class="section-block" aria-label="Vídeo do Nascimento">
+            <button type="button" class="section-toggle" data-target="panel-video" aria-expanded="false">
+                <span class="section-toggle-title"><i class="fa-solid fa-film"></i>Vídeos - Nascimento</span>
+                <i class="fa-solid fa-chevron-down section-chevron"></i>
+            </button>
+            <div class="section-panel collapsed" id="panel-video">
+                <div class="video-card" id="videoCard">
+                    <div class="video-wrapper">
+                        <iframe
+                            id="lisaVideoFrame"
+                            data-src="https://drive.google.com/file/d/12BKakFScdnmE1a_sl_e7nAPY-e8PEdBW/preview"
+                            title="Vídeo do Nascimento da Lisa Samylla"
+                            allow="autoplay; fullscreen"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-footer">
+                        <p class="video-caption">Vídeo do Nascimento - 27/12/2026 às 11:11 💖</p>
+                        <div class="video-actions">
+                            <button type="button" class="video-btn" id="videoFullscreenBtn">
+                                <i class="fa-solid fa-expand"></i> Tela Cheia
+                            </button>
+                            <a href="https://drive.google.com/file/d/12BKakFScdnmE1a_sl_e7nAPY-e8PEdBW/view?usp=sharing" class="video-btn primary" target="_blank" rel="noopener noreferrer">
+                                <i class="fa-brands fa-google-drive"></i> Abrir no Player do Drive
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vídeos do Google Drive lado a lado -->
+                <div class="reels-grid" aria-label="Vídeos do Google Drive">
+                    <div class="reel-card">
+                        <div class="video-wrapper" style="aspect-ratio: 9 / 16; max-height: 540px;">
+                            <iframe
+                                data-src="https://drive.google.com/file/d/1fTS49-pyMDk1BjUomR1XlqhQle5rUDcd/preview"
+                                title="Vídeo 1 da Lisa"
+                                allow="autoplay; fullscreen"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="video-footer">
+                            <span class="video-caption">Vídeo 1</span>
+                            <a href="https://drive.google.com/file/d/1fTS49-pyMDk1BjUomR1XlqhQle5rUDcd/view?usp=sharing" class="video-btn primary" target="_blank" rel="noopener noreferrer">
+                                <i class="fa-brands fa-google-drive"></i> Abrir no Player do Drive
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="reel-card">
+                        <div class="video-wrapper" style="aspect-ratio: 9 / 16; max-height: 540px;">
+                            <iframe
+                                data-src="https://drive.google.com/file/d/1koT7cKsueAAbgL2nF8El4Wf0mSgZmPhl/preview"
+                                title="Vídeo 2 da Lisa"
+                                allow="autoplay; fullscreen"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="video-footer">
+                            <span class="video-caption">Vídeo 2</span>
+                            <a href="https://drive.google.com/file/d/1koT7cKsueAAbgL2nF8El4Wf0mSgZmPhl/view?usp=sharing" class="video-btn primary" target="_blank" rel="noopener noreferrer">
+                                <i class="fa-brands fa-google-drive"></i> Abrir no Player do Drive
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Evolução Mês a Mês -->
+        <section class="section-block" aria-label="Evolução Mês a Mês">
+            <button type="button" class="section-toggle" data-target="panel-evolucao" aria-expanded="false">
+                <span class="section-toggle-title"><i class="fa-solid fa-seedling"></i> Evolução Mês a Mês</span>
+                <i class="fa-solid fa-chevron-down section-chevron"></i>
+            </button>
+            <div class="section-panel collapsed" id="panel-evolucao">
+                <div class="evolution-grid" id="evolutionGrid"></div>
+            </div>
+        </section>
+
+        <!-- Diário e Momentos Especiais (53 fotos) -->
+        <section class="section-block" aria-label="Diário e Momentos Especiais">
+            <button type="button" class="section-toggle" data-target="panel-diario" aria-expanded="false">
+                <span class="section-toggle-title"><i class="fa-solid fa-heart"></i> Diário e Momentos Especiais</span>
+                <i class="fa-solid fa-chevron-down section-chevron"></i>
+            </button>
+            <div class="section-panel collapsed" id="panel-diario">
+                <div class="filter-bar" role="group" aria-label="Filtrar fotografias por fase">
+                    <button class="filter-btn active" data-filter="all">Todas</button>
+                    <button class="filter-btn" data-filter="nascimento">Nascimento</button>
+                    <button class="filter-btn" data-filter="gravidez">Gravidez</button>
+                </div>
+                <div class="gallery-grid" id="galleryGrid">
+                    <div class="gallery-item" data-category="nascimento"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/53.jpeg" alt="A nossa bonequinha de malha" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+53'"></div></div><div class="gallery-caption"><span class="caption-title">O sono tranquilo da nossa princesinha ✨</span><span class="caption-date">(27/12/26)</span></div></div>
+                    <div class="gallery-item" data-category="nascimento"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/52.jpeg" alt="A nossa bonequinha de malha" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+52'"></div></div><div class="gallery-caption"><span class="caption-title">Um anjinho adormecido no meu ninho 🧸</span><span class="caption-date">(27/12/26)</span></div></div>
+                    <div class="gallery-item" data-category="nascimento"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/51.jpeg" alt="A nossa bonequinha de malha" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+51'"></div></div><div class="gallery-caption"><span class="caption-title">A nossa bonequinha de malha ❤️</span><span class="caption-date">(29/12/26)</span></div></div>
+                    <div class="gallery-item" data-category="nascimento"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/50.jpeg" alt="Tão pequenina e já com estilo" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+50'"></div></div><div class="gallery-caption"><span class="caption-title">Tão pequenina e já com estilo</span><span class="caption-date">(27/12/26)</span></div></div>
+                    <div class="gallery-item" data-category="nascimento"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/49.png" alt="O primeiro abraço no colo da mamãe" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+49'"></div></div><div class="gallery-caption"><span class="caption-title">Pele a pele: O primeiro abraço no colo da mamãe 💖</span><span class="caption-date">(27/12/26)</span></div></div>
+                    <div class="gallery-item" data-category="nascimento"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/48.jpeg" alt="Chegaste ao mundo" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+48'"></div></div><div class="gallery-caption"><span class="caption-title">Chegaste ao mundo! 50 cm • 3,600 kg ✨</span><span class="caption-date">(27/12/26 • 11:11)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/47.jpeg" alt="Foto 47" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+47'"></div></div><div class="gallery-caption"><span class="caption-title">💖💖💖</span><span class="caption-date">(20/10/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/46.png" alt="Foto 46" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+46'"></div></div><div class="gallery-caption"><span class="caption-title">Uma nova italianinha está chegando aí...</span><span class="caption-date">(20/10/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/45.jpeg" alt="Foto 45" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+45'"></div></div><div class="gallery-caption"><span class="caption-title">💖💖💖</span><span class="caption-date">(20/10/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/44.jpeg" alt="Foto 44" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+44'"></div></div><div class="gallery-caption"><span class="caption-title">Essa vovó vai dar trabalho, hein.</span><span class="caption-date">(23/10/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/43.jpeg" alt="Foto 43" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+43'"></div></div><div class="gallery-caption"><span class="caption-title">Te amamos...</span><span class="caption-date">(20/10/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/42.jpeg" alt="Foto 42" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+42'"></div></div><div class="gallery-caption"><span class="caption-title">Agora seu papai e sua mamãe estão casados! 💖</span><span class="caption-date">(20/10/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/41.jpeg" alt="Foto 41" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+41'"></div></div><div class="gallery-caption"><span class="caption-title">A primeira roupinha da sua mãe agora será sua...</span><span class="caption-date">(20/10/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/40.jpeg" alt="Foto 40" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+40'"></div></div><div class="gallery-caption"><span class="caption-title">Vovô e vovó vieram te ver, meu amor.</span><span class="caption-date">(20/10/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/39.jpg" alt="Foto 39" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+39'"></div></div><div class="gallery-caption"><span class="caption-title">Você será uma menina forte...</span><span class="caption-date">(22/09/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/38.jpeg" alt="Foto 38" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+38'"></div></div><div class="gallery-caption"><span class="caption-title">Você já está com 36 semanas e quase 3 kg!</span><span class="caption-date">(30/11/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/37.jpeg" alt="Foto 37" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+37'"></div></div><div class="gallery-caption"><span class="caption-title">Eu te sinto todos os dias.</span><span class="caption-date">(24/09/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/36.jpeg" alt="Foto 36" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+36'"></div></div><div class="gallery-caption"><span class="caption-title">Ela está ficando grande!</span><span class="caption-date">(24/09/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/35.jpeg" alt="Ecografia de 32 Semanas" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+35'"></div></div><div class="gallery-caption"><span class="caption-title">Ecografia de 32 Semanas 💖</span><span class="caption-date">(04/11/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/33.jpeg" alt="Foto 34" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+34'"></div></div><div class="gallery-caption"><span class="caption-title">30 semanas, e o seu maninho não vê a hora de você nascer!</span><span class="caption-date">(20/10/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/34.jpeg" alt="Foto 33" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+33'"></div></div><div class="gallery-caption"><span class="caption-title">Sua mamãe anda com bastante fome!</span><span class="caption-date">(19/10/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/32.jpg" alt="Foto 32" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+32'"></div></div><div class="gallery-caption"><span class="caption-title">Saída de maternidade do Titio Rafa...</span><span class="caption-date">(23/09/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/30.jpg" alt="Foto 30" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+30'"></div></div><div class="gallery-caption"><span class="caption-title">Feliz 7 meses, amor! ❤️</span><span class="caption-date">(20/09/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/29.jpg" alt="Foto 29" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+29'"></div></div><div class="gallery-caption"><span class="caption-title">O seu primeiro brinquinho!</span><span class="caption-date">(14/09/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/28.jpg" alt="Foto 28" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+28'"></div></div><div class="gallery-caption"><span class="caption-title">30cm - 661gr</span><span class="caption-date">(09/09/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/27.png" alt="Ecografia 4D" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+27'"></div></div><div class="gallery-caption"><span class="caption-title">Ecografia 4D</span><span class="caption-date">(09/09/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/26.jpg" alt="Foto 26" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+26'"></div></div><div class="gallery-caption"><span class="caption-title">Piscina do Ginásio Solinca</span><span class="caption-date">(30/08/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/25.jpg" alt="Foto 25" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+25'"></div></div><div class="gallery-caption"><span class="caption-title">Você tem 21 cm e 376 gr.</span><span class="caption-date">(18/08/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/24.jpg" alt="Ecografia do 2.º Trimestre" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+24'"></div></div><div class="gallery-caption"><span class="caption-title">Ecografia do 2.º Trimestre</span><span class="caption-date">(18/08/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/23.png" alt="Foto 23" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+23'"></div></div><div class="gallery-caption"><span class="caption-title">Estamos tão felizes pela sua chegada...</span><span class="caption-date">(20/08/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/22.png" alt="Foto 22" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+22'"></div></div><div class="gallery-caption"><span class="caption-title">Você está crescendo...</span><span class="caption-date">(20/08/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/21.jpg" alt="Foto 21" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+21'"></div></div><div class="gallery-caption"><span class="caption-title">Sua vovó Patrícia vai te mimar muito.</span><span class="caption-date">(15/08/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/20.jpg" alt="Foto 20" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+20'"></div></div><div class="gallery-caption"><span class="caption-title">Olha o que a tua mamãe fez para você!</span><span class="caption-date">(15/08/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/19.jpg" alt="Foto 19" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+19'"></div></div><div class="gallery-caption"><span class="caption-title">Mais um exame.</span><span class="caption-date">(12/08/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/18.jpg" alt="Foto 18" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+18'"></div></div><div class="gallery-caption"><span class="caption-title">20 semanas e um oi do maninho!</span><span class="caption-date">(07/08/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/17.jpg" alt="Foto 17" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+17'"></div></div><div class="gallery-caption"><span class="caption-title">Te amo...</span><span class="caption-date">(05/08/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/16.jpg" alt="Foto 16" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+16'"></div></div><div class="gallery-caption"><span class="caption-title">Mamãe relaxando na jacuzzi</span><span class="caption-date">(15/07/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/15.png" alt="Foto 15" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+15'"></div></div><div class="gallery-caption"><span class="caption-title">Nossa 1ª aula de hidroginástica!</span><span class="caption-date">(14/07/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/14.jpg" alt="Foto 14" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+14'"></div></div><div class="gallery-caption"><span class="caption-title">Feliz 4 meses, meu amor!</span><span class="caption-date">(11/07/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/13.png" alt="Foto 13" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+13'"></div></div><div class="gallery-caption"><span class="caption-title">Bisa já comprou umas roupinhas...</span><span class="caption-date">(14/07/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/12.png" alt="Foto 12" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+12'"></div></div><div class="gallery-caption"><span class="caption-title">Vovó Patrícia já fez tanta coisa...</span><span class="caption-date">(14/07/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/11.jpg" alt="Foto 11" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+11'"></div></div><div class="gallery-caption"><span class="caption-title">Sua 1ª vez no Rio</span><span class="caption-date">Ilha do Vale Manso (07/07/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/10.png" alt="Foto 10" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+10'"></div></div><div class="gallery-caption"><span class="caption-title">Sua mamãe é linda...</span><span class="caption-date">(20/12/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/9.png" alt="Foto 9" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+9'"></div></div><div class="gallery-caption"><span class="caption-title">Te amamos...</span><span class="caption-date">(20/12/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/8.jpg" alt="Foto 8" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+8'"></div></div><div class="gallery-caption"><span class="caption-title">Um recado para você...</span><span class="caption-date">(20/12/26)</span></div></div>
+                    <div class="gallery-item" data-category="nascimento"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/x.png" alt="O Grande Dia: Bem-vinda, Lisa!" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Bem-vinda+Lisa'"></div></div><div class="gallery-caption"><span class="caption-title">O Grande Dia: Bem-vinda, Lisa! 💖</span><span class="caption-date">No niver da mamãe • 27/12/26 às 11:11 • 50 cm • 3,600 kg</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/7.jpg" alt="Ecografia do 1.º Trimestre" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+7'"></div></div><div class="gallery-caption"><span class="caption-title">Lisa Samylla Marques Paquer</span><span class="caption-date">Ecografia do 1.º Trimestre (17/06/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/6.jpg" alt="1ª consulta (Pré-Natal)" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+6'"></div></div><div class="gallery-caption"><span class="caption-title">Joaquim Chaves Saúde Miraflores</span><span class="caption-date">1ª consulta (Pré-Natal) 05/05/26 (Sangue A+)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/5.jpg" alt="Hospital de Cascais" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+5'"></div></div><div class="gallery-caption"><span class="caption-title">Hospital de Cascais Dr. José de Almeida</span><span class="caption-date">Hoje a mamãe sentiu muitos calafrios e foi ao hospital. Felizmente, ela está super saudável. Além disso, foi o dia em que te vimos pela primeira vez. (03/05/26)</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/4.jpg" alt="Agualva-Cacém" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+4'"></div></div><div class="gallery-caption"><span class="caption-title">Agualva-Cacém (Sintra)</span><span class="caption-date">O dia em que o irmão do bebê e ele tiveram uma boa conversa.</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/3.jpg" alt="Agualva-Cacém" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+3'"></div></div><div class="gallery-caption"><span class="caption-title">Agualva-Cacém (Sintra)</span><span class="caption-date">Saímos do hospital e fomos correndo contar para a família.</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/2.jpg" alt="Oeiras Parque" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+2'"></div></div><div class="gallery-caption"><span class="caption-title">Oeiras Parque</span><span class="caption-date">No dia seguinte, o Papai foi deixar a mamãe no trabalho.</span></div></div>
+                    <div class="gallery-item" data-category="gravidez"><div class="gallery-card"><div class="image-container"><img data-src="Fotos/Lisa/1.jpg" alt="Dia da descoberta da gravidez" decoding="async" onerror="this.src='https://placehold.co/600x600/1e293b/ffb3c6?text=Lisa+1'"></div></div><div class="gallery-caption"><span class="caption-title">Hospital de Cascais Dr. José de Almeida</span><span class="caption-date">Dia da descoberta da gravidez (28/04/26 - 22h)</span></div></div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2027 Feito com todo amor por <span>Samuel, Grécylla e Vinnyker</span> para a nossa Lisa 💖</p>
+        </footer>
+    </div>
+
+    <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Voltar ao topo"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <div id="imageModal" class="image-modal" role="dialog" aria-modal="true">
+        <div class="modal-content-wrapper">
+            <span id="modalCounter" class="modal-counter">1 / 1</span>
+            <button class="modal-close" id="modalClose" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+            <button class="modal-nav-btn modal-prev" id="modalPrev" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="modal-nav-btn modal-next" id="modalNext" aria-label="Foto seguinte"><i class="fa-solid fa-chevron-right"></i></button>
+            <img id="modalImg" src="" alt="Foto Ampliada">
+            <div class="modal-info"><span id="modalTitle" class="modal-title"></span><span id="modalDate" class="modal-date"></span></div>
+        </div>
+    </div>
+
+    <script>
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+            if (prefersReducedMotion) renderStaticFrame();
+        }
+
+        (function initTheme() {
+            if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');
+        })();
+
+        function ativarMidiaDoPainel(panel) {
+            if (!panel || panel.dataset.loaded === 'true') return;
+            panel.dataset.loaded = 'true';
+            panel.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+            panel.querySelectorAll('iframe[data-src]').forEach((iframe) => { iframe.src = iframe.dataset.src; iframe.removeAttribute('data-src'); });
+        }
+
+        document.querySelectorAll('.section-toggle').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const panel = document.getElementById(btn.dataset.target);
+                if (!panel) return;
+                const nextState = btn.getAttribute('aria-expanded') !== 'true';
+                btn.setAttribute('aria-expanded', String(nextState));
+                panel.classList.toggle('collapsed', !nextState);
+                if (nextState) ativarMidiaDoPainel(panel);
+            });
+        });
+
+        document.getElementById('videoFullscreenBtn')?.addEventListener('click', () => {
+            const frame = document.getElementById('lisaVideoFrame');
+            const card = document.getElementById('videoCard');
+            if (frame?.requestFullscreen) frame.requestFullscreen().catch(() => {});
+            else if (card?.requestFullscreen) card.requestFullscreen().catch(() => {});
+            else if (frame?.src) window.open(frame.src.replace('/preview', '/view?usp=sharing'), '_blank', 'noopener,noreferrer');
+        });
+
+        function atualizarIdadeLisa() {
+            const nascimento = new Date('2026-12-27T11:11:00');
+            const agora = new Date();
+            const spanIdade = document.getElementById('lisa-age');
+            if (!spanIdade) return;
+            const diffDias = Math.max(0, Math.floor((agora - nascimento) / (1000 * 60 * 60 * 24)));
+            spanIdade.textContent = diffDias < 30 ? `${diffDias} dias de vida 💖` : `${Math.floor(diffDias / 30)} meses de vida`;
+        }
+        atualizarIdadeLisa();
+
+        const evolucaoLisa = [
+            { mes: 'Nascimento', data: '27/12/2026', peso: '3,600 kg', medida: '50 cm', foto: 'Fotos/Lisa/48.jpeg', nota: 'Chegou ao mundo às 11:11 💖' },
+            { mes: '1 Mês', data: '27/01/2027', peso: '', medida: '', foto: '', nota: 'Em breve...' },
+            { mes: '2 Meses', data: '27/02/2027', peso: '', medida: '', foto: '', nota: 'Em breve...' },
+            { mes: '3 Meses', data: '27/03/2027', peso: '', medida: '', foto: '', nota: 'Em breve...' }
+        ];
+
+        function renderizarEvolucao() {
+            const grid = document.getElementById('evolutionGrid');
+            if (!grid) return;
+            grid.innerHTML = evolucaoLisa.map((item) => {
+                const preenchido = Boolean(item.foto || item.peso || item.medida);
+                const infoModal = `${item.data} • ${item.peso || '—'} • ${item.medida || '—'}`;
+                return `
+                    <div class="evolution-card ${preenchido ? '' : 'pending'}">
+                        <div class="evolution-photo">
+                            <span class="evolution-badge">${item.mes}</span>
+                            ${item.foto
+                                ? `<img data-src="${item.foto}" alt="Lisa - ${item.mes}" decoding="async" onclick="abrirFotoEvolucao('${item.foto}', '${item.mes}', '${infoModal}')">`
+                                : `<div class="evolution-placeholder"><i class="fa-solid fa-camera"></i><span>Dia ${item.data.slice(0, 5)}</span></div>`
+                            }
+                        </div>
+                        <div class="evolution-body">
+                            <span class="evolution-date"><i class="fa-regular fa-calendar"></i> ${item.data}</span>
+                            <div class="evolution-metrics">
+                                <div class="evolution-metric"><span>Peso</span><strong>${item.peso || '—'}</strong></div>
+                                <div class="evolution-metric"><span>Medida</span><strong>${item.medida || '—'}</strong></div>
+                            </div>
+                            ${item.nota ? `<p class="evolution-note">${item.nota}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function abrirFotoEvolucao(src, titulo, info) {
+            modalImg.src = src;
+            modalImg.alt = titulo;
+            modalTitle.textContent = `Evolução: ${titulo}`;
+            modalDate.textContent = info;
+            modalCounter.textContent = 'Evolução';
+            modal.classList.add('active');
+            document.body.classList.add('modal-open');
+        }
+        renderizarEvolucao();
+
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const allGalleryItems = Array.from(document.querySelectorAll('.gallery-item'));
+        let activeItems = [...allGalleryItems];
+        filterButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                const filter = btn.dataset.filter;
+                activeItems = [];
+                allGalleryItems.forEach((item) => {
+                    const match = filter === 'all' || item.dataset.category === filter;
+                    item.classList.toggle('hidden', !match);
+                    if (match) activeItems.push(item);
+                });
+            });
+        });
+
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImg');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDate = document.getElementById('modalDate');
+        const modalCounter = document.getElementById('modalCounter');
+        let currentIndex = 0;
+
+        function showModalImage(index) {
+            if (!activeItems.length) return;
+            currentIndex = (index + activeItems.length) % activeItems.length;
+            const item = activeItems[currentIndex];
+            const img = item.querySelector('img');
+            modalImg.src = img.getAttribute('src') || img.dataset.src || '';
+            modalTitle.textContent = item.querySelector('.caption-title').textContent;
+            modalDate.textContent = item.querySelector('.caption-date').textContent;
+            modalCounter.textContent = `${currentIndex + 1} / ${activeItems.length}`;
+            modal.classList.add('active');
+            document.body.classList.add('modal-open');
+        }
+
+        allGalleryItems.forEach((item) => {
+            item.querySelector('.gallery-card').addEventListener('click', () => showModalImage(Math.max(0, activeItems.indexOf(item))));
+        });
+
+        function closeModal() { modal.classList.remove('active'); document.body.classList.remove('modal-open'); modalImg.src = ''; }
+        document.getElementById('modalClose').addEventListener('click', closeModal);
+        document.getElementById('modalPrev').addEventListener('click', (e) => { e.stopPropagation(); showModalImage(currentIndex - 1); });
+        document.getElementById('modalNext').addEventListener('click', (e) => { e.stopPropagation(); showModalImage(currentIndex + 1); });
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        window.addEventListener('scroll', () => scrollTopBtn.classList.toggle('visible', window.scrollY > 400), { passive: true });
+        scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; particles = Array.from({ length: 24 }, () => ({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6, r: Math.random() * 3 + 3 })); if (prefersReducedMotion) renderStaticFrame(); }
+        function renderStaticFrame() { ctx.fillStyle = document.body.classList.contains('light-mode') ? '#fdf2f4' : '#0f172a'; ctx.fillRect(0, 0, width, height); }
+        function animate() { renderStaticFrame(); ctx.fillStyle = 'rgba(255, 143, 171, 0.55)'; particles.forEach((p) => { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > width) p.vx *= -1; if (p.y < 0 || p.y > height) p.vy *= -1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }); requestAnimationFrame(animate); }
+        window.addEventListener('resize', resize);
+        window.onload = () => { resize(); if (!prefersReducedMotion) animate(); };
+    </script>
+</body>
+</html>
